@@ -1,62 +1,99 @@
-# {{crew_name}} Crew
+# my_first_flow: اقتراح العطور
 
-Welcome to the {{crew_name}} Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+تدفق CrewAI يقترح على العميل عطورًا من كتالوج المتجر تناسب ذوقه ومناسبته وميزانيته، ثم يسجّل الاقتراحات في تبويب اختبار على Google Sheets.
 
-## Installation
+## المواصفات المعتمدة
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+تُركت أسئلة المواصفات دون إجابة، فاعتُمدت الخيارات الموصى بها:
 
-First, if you haven't already, install uv:
+- **الغرض:** اقتراح عطور للعميل حسب ذوقه وميزانيته.
+- **المدخلات:** `preferences` و`budget` إلزاميان، و`occasion` و`max_results` و`language` اختيارية.
+- **النموذج:** OpenAI `openai/gpt-5.6-terra`.
+- **التطبيقات:** Google Sheets لقراءة الكتالوج وتسجيل الاقتراحات.
+- **مكان الكتابة أثناء الاختبار:** التبويب المخصص `Test_Recommendations` فقط.
+
+## المدخلات
+
+| المدخل | النوع | إلزامي | القيمة الافتراضية | الوصف |
+| --- | --- | --- | --- | --- |
+| `preferences` | نص | نعم | — | ذوق العميل وما يحبه وما يتجنبه |
+| `budget` | رقم | نعم | — | أقصى سعر للعطر الواحد بعملة الكتالوج |
+| `occasion` | نص | لا | `daily` | المناسبة |
+| `max_results` | رقم صحيح | لا | `3` | عدد الاقتراحات من 1 إلى 10 |
+| `language` | نص | لا | `ar` | لغة نص الاقتراحات |
+
+قيم الاختبار موجودة في `TEST_INPUTS` داخل `src/my_first_flow/main.py`.
+
+## طريقة العمل
+
+1. `validate_inputs` يتحقق من المدخلات ومن توفر إجراءات Google Sheets.
+2. `profile_customer` يشغّل وكيل Catalog Analyst الذي يقرأ الكتالوج ويصف ذوق العميل.
+3. `select_candidates` يستبعد برمجيًا العطور غير المتوفرة أو الأعلى من الميزانية.
+4. `rate_candidates` يشغّل وكيلين: Perfume Advisor يقيّم كل عطر، وRecommendation Reviewer يراجع التقييم.
+5. `rank_recommendations` يحسب الدرجة النهائية (70% لتوافق الرائحة و30% للمناسبة) والمتبقي من الميزانية.
+6. `log_recommendations` يضيف الصفوف إلى `Test_Recommendations` ويعيد معرّف النطاق المكتوب.
+7. `build_result` يتأكد من وجود معرّف الكتابة ويعيد النتيجة.
+
+## النماذج
+
+كل الوكلاء يستخدمون `MODEL=openai/gpt-5.6-terra` مع مهلة طلب 120 ثانية. يمكن تخصيص نموذج لوكيل معيّن عبر `CATALOG_ANALYST_MODEL` أو `PERFUME_ADVISOR_MODEL` أو `RECOMMENDATION_REVIEWER_MODEL`.
+
+## التكاملات
+
+يتم الاتصال بـ Google Sheets عبر تكاملات CrewAI AMP:
+
+| الإجراء | الاستخدام |
+| --- | --- |
+| `google_sheets/get_values` | قراءة الكتالوج من `Catalog!A1:G500` بواسطة وكيل Catalog Analyst |
+| `google_sheets/append_values` | إضافة الاقتراحات إلى `Test_Recommendations` من داخل التدفق |
+
+جهّز جدول Google Sheets فيه تبويبان:
+
+- `Catalog` بعناوين الأعمدة: `sku`, `name`, `brand`, `family`, `notes`, `price`, `stock`.
+- `Test_Recommendations` بعناوين الأعمدة: `run_id`, `preferences`, `budget`, `sku`, `name`, `price`, `score`, `reason`.
+
+اربط Google Sheets من [صفحة التكاملات](https://app.crewai.com/crewai_plus/connectors)، وانسخ رمز Enterprise من [إعدادات الحساب](https://app.crewai.com/crewai_plus/settings/account).
+
+## التشغيل
 
 ```bash
-pip install uv
-```
-
-Next, navigate to your project directory and install the dependencies:
-
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
+uv tool install crewai
 crewai install
-```
-
-### Customizing
-
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/my_first_flow/config/agents.yaml` to define your agents
-- Modify `src/my_first_flow/config/tasks.yaml` to define your tasks
-- Modify `src/my_first_flow/crew.py` to add your own logic, tools and specific args
-- Modify `src/my_first_flow/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your flow and begin execution, run this from the root folder of your project:
-
-```bash
+cp .env.example .env   # ثم املأ القيم
+uv run check_connection
 crewai run
 ```
 
-This command initializes the my_first_flow Flow as defined in your configuration.
-
-This example, unmodified, will run a content creation flow on AI Agents and save the output to `output/post.md`.
-
-To pick another topic, pass the flow's inputs as a JSON object:
+يشغّل `crewai run` التدفق بقيم `TEST_INPUTS`. لتمرير مدخلات أخرى:
 
 ```bash
-crewai run --inputs '{"topic": "Quantum Computing"}'
+crewai run --inputs '{"preferences": "ورد ومسك", "budget": 300}'
 ```
 
-## Understanding Your Crew
+للاختبارات التي لا تحتاج مفاتيح: `uv run pytest`.
 
-The my_first_flow Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+## التقييم
 
-## Support
+```bash
+crewai eval
+```
 
-For support, questions, or feedback regarding the {{crew_name}} Crew or crewAI.
+معايير التقييم في `eval.jsonc`. لمقارنة النماذج بعد النشر:
 
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+```bash
+crewai eval --models "<cheaper>,<stronger>"
+```
 
-Let's create wonders together with the power and simplicity of crewAI.
+## النشر
+
+```bash
+crewai login
+uv run check_connection
+crewai deploy validate
+crewai deploy create -y --zip
+crewai deploy status
+```
+
+يُستخدم `--zip` لأن المشروع في مجلد فرعي داخل المستودع. يرفع النشر متغيرات `.env` إلى CrewAI AMP.
+
+لتشغيل النسخة المنشورة، أرسل `POST /kickoff` مع `{"inputs": {...}}` ثم تابع `GET /status/{kickoff_id}`. رابط النشر ورمزه موجودان في تبويب Status على AMP.

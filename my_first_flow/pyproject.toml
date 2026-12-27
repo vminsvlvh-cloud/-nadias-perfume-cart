@@ -1,11 +1,12 @@
 [project]
 name = "my_first_flow"
 version = "0.1.0"
-description = "my_first_flow using crewAI"
-authors = [{ name = "Your Name", email = "you@example.com" }]
+description = "Perfume recommendation flow built with CrewAI"
 requires-python = ">=3.10,<3.14"
 dependencies = [
-    "crewai[tools]>=1.15.55,<2.0.0"
+    "crewai[tools]>=1.15.55,<2.0.0",
+    "json-repair>=0.60.1",
+    "python-dotenv>=1.2.5",
 ]
 
 [project.scripts]
@@ -13,6 +14,7 @@ kickoff = "my_first_flow.main:kickoff"
 run_crew = "my_first_flow.main:kickoff"
 plot = "my_first_flow.main:plot"
 run_with_trigger = "my_first_flow.main:run_with_trigger"
+check_connection = "my_first_flow.sheets:check_connection"
 
 [build-system]
 requires = ["hatchling"]
@@ -21,3 +23,11 @@ build-backend = "hatchling.build"
 [tool.crewai]
 type = "flow"
 project_id = "7c4a06fd-936d-4e84-8ca4-e647be0c85a5"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+filterwarnings = ["ignore::DeprecationWarning:crewai.*"]
