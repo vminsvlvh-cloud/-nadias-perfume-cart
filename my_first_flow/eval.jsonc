@@ -1,0 +1,42 @@
+// What a good perfume recommendation run looks like. Never loosen these to pass.
+{
+  "schema": "crewai.eval/v1",
+  "dataset": [
+    {
+      "id": "default",
+      // Mirrors TEST_INPUTS in src/my_first_flow/main.py.
+      "inputs": {
+        "preferences": "أحب العود والعنبر، ولا أحب الروائح الحلوة جدًا",
+        "budget": 400,
+        "occasion": "evening",
+        "max_results": 3,
+        "language": "ar"
+      },
+      "criteria": [
+        "The output lists at least one recommended perfume.",
+        "Every recommended perfume has a price that is less than or equal to the budget.",
+        "Every recommended perfume has a non-empty reason that mentions its scent notes or fragrance family.",
+        "The recommendations are ordered from the highest score to the lowest.",
+        "The reasons are written in the language named in the language field.",
+        "The output includes a written_ids entry that refers to the Test_Recommendations sheet."
+      ],
+      "task_criteria": {
+        "profile_customer": [
+          "The profile lists at least one preferred fragrance family or note.",
+          "The profile has a one-sentence summary of the customer's taste."
+        ],
+        "rate_perfumes": [
+          "Every rating has a SKU, a scent match and an occasion match between 0 and 10, and a reason."
+        ],
+        "review_ratings": [
+          "Every rating has a SKU, a scent match and an occasion match between 0 and 10, and a reason.",
+          "Each reason refers to the perfume's scent notes or fragrance family."
+        ]
+      },
+      "assertions": {
+        "contains": ["recommendations", "written_ids"],
+        "regex": "Test_Recommendations'?!A[0-9]+"
+      }
+    }
+  ]
+}
