@@ -1,0 +1,10 @@
+.env
+__pycache__/
+lib/
+.DS_Store
+.crewai/
+.venv/
+.pytest_cache/
+tests/.crewai-test-storage/
+crewai-eval-*/
+output/

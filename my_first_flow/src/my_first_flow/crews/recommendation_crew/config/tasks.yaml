@@ -1,0 +1,25 @@
+rate_perfumes:
+  description: >
+    Customer profile: {profile}.
+    Occasion: {occasion}.
+    Candidate perfumes: {candidates}.
+    Rate every candidate from 0 to 10 for scent match and for occasion match.
+    Copy each SKU exactly. Explain each rating using the candidate's catalog notes.
+    Write each reason in this language: {language}.
+  expected_output: >
+    One rating per candidate perfume with its SKU, a scent match and an occasion
+    match from 0 to 10, and a reason grounded in the perfume's notes.
+  agent: perfume_advisor
+
+review_ratings:
+  description: >
+    Review the ratings against this customer profile: {profile}.
+    Occasion: {occasion}.
+    Candidate perfumes: {candidates}.
+    Fix any rating that ignores the profile, the occasion or the catalog notes.
+    Give a low scent match to any perfume that contains an avoided note.
+    Return one rating for every candidate, with reasons in this language: {language}.
+  expected_output: >
+    The reviewed ratings, one per candidate perfume, each with its SKU,
+    scent match, occasion match and a reason grounded in the catalog notes.
+  agent: recommendation_reviewer
