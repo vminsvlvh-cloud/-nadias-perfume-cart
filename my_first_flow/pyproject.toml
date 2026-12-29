@@ -7,6 +7,8 @@ dependencies = [
     "crewai[tools]>=1.15.55,<2.0.0",
     "json-repair>=0.60.1",
     "python-dotenv>=1.2.5",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
 ]
 
 [project.scripts]
@@ -23,6 +25,9 @@ build-backend = "hatchling.build"
 [tool.crewai]
 type = "flow"
 project_id = "7c4a06fd-936d-4e84-8ca4-e647be0c85a5"
+
+[tool.vercel]
+entrypoint = "api.index:app"
 
 [dependency-groups]
 dev = [
